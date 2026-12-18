@@ -1,3 +1,4 @@
+import { getUserFromCookie } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 function serializeBigInt(data) {
@@ -7,6 +8,11 @@ function serializeBigInt(data) {
 }
 
 export async function POST(req, { params }) {
+  // HOTFIX de segurança (dez/2026): só administrador.
+  const __u = await getUserFromCookie();
+  if (!__u || __u.role !== "admin") {
+    return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   try {
     const { carroId } = await params;
     const body = await req.json();
