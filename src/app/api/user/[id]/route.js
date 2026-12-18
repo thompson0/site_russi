@@ -1,7 +1,13 @@
+import { getUserFromCookie } from "@/lib/auth";
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
 
 export async function GET(req, context) {
+  // HOTFIX de segurança (dez/2026): só administrador.
+  const __u = await getUserFromCookie();
+  if (!__u || __u.role !== "admin") {
+    return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   const { params } = await context 
 
   try {
@@ -28,6 +34,11 @@ export async function GET(req, context) {
 }
 
 export async function PUT(req, context) {
+  // HOTFIX de segurança (dez/2026): só administrador.
+  const __u = await getUserFromCookie();
+  if (!__u || __u.role !== "admin") {
+    return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   const { params } = await context 
 
   try {
