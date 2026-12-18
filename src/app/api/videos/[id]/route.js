@@ -1,3 +1,4 @@
+import { getUserFromCookie } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const toJson = (data) =>
@@ -36,6 +37,11 @@ export async function GET(_, { params }) {
 
 
 export async function PUT(req, { params }) {
+  // HOTFIX de segurança (dez/2026): só administrador.
+  const __u = await getUserFromCookie();
+  if (!__u || __u.role !== "admin") {
+    return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   try {
     const { videoId } = await params
     const body = await req.json();
@@ -66,6 +72,11 @@ export async function PUT(req, { params }) {
 
 
 export async function DELETE(_, { params }) {
+  // HOTFIX de segurança (dez/2026): só administrador.
+  const __u = await getUserFromCookie();
+  if (!__u || __u.role !== "admin") {
+    return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   try {
     await prisma.videos.delete({
       where: { id: await params.id },
